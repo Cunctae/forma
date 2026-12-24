@@ -1,5 +1,7 @@
 internal enum FormaState { Hovered, Pressed, Focused, Disabled, Checked }
 
+// A design system does not have to set every one of these.
+#pragma warning disable CS0649
 internal sealed class FormaStyle
 {
     public Color? Background, Foreground, BorderColor, Accent;
@@ -12,6 +14,7 @@ internal sealed class FormaStyle
     public CornerRadius Corners => new(Radius ?? 0);
     public Thickness Padding => new(PaddingX ?? 0, PaddingY ?? 0, PaddingX ?? 0, PaddingY ?? 0);
 }
+#pragma warning restore CS0649
 
 internal static class Forma
 {
