@@ -16,4 +16,5 @@ path = "src/main.rs"
 
 [dependencies]
 cunctae-tessera = { path = "../tessera" }
+kurbo = "0.13"
 serde_json = "1"

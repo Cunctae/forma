@@ -1,0 +1,13 @@
+{
+  "role": "card",
+  "style": {
+    "background": "{White}",
+    "foreground": "{Black}",
+    "borderColor": "{Black}",
+    "borderWidth": "{border.strong}",
+    "radius": "{radius.medium}",
+    "paddingX": "{space.24}",
+    "paddingY": "{space.24}",
+    "gap": "{space.16}"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "role": "input",
+  "style": {
+    "background": "{White}",
+    "foreground": "{Black}",
+    "borderColor": "{Black}",
+    "borderWidth": "{border.strong}",
+    "radius": "{radius.medium}",
+    "paddingX": "{space.8}",
+    "paddingY": "{space.8}",
+    "transition": "{motion.fast}"
+  },
+  "rules": [
+    { "when": { "state": "hovered" }, "style": { "shadow": "{shadow.hover}" } },
+    { "when": { "state": "focused" }, "style": { "background": "{Primary-50}" } },
+    {
+      "when": { "state": "disabled" },
+      "style": { "background": "{Neutral-50}", "foreground": "{Neutral-600}", "borderColor": "{Neutral-300}" }
+    }
+  ]
+}

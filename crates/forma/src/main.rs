@@ -1,39 +1,44 @@
 #![forbid(unsafe_code)]
 
 mod import;
+mod names;
+mod system;
 mod targets;
 
-use cunctae_tessera::{Token, load};
-use std::ffi::{OsStr, OsString};
-use std::fs::File;
-use std::io::{Read, Write};
+use std::ffi::OsString;
+use std::fs;
+use std::io::{ErrorKind, Read, Write};
+use std::path::Path;
 use std::process::ExitCode;
+use targets::{MARKER, TARGETS};
 
-const MAX_FILE: u64 = 10 * 1024 * 1024;
+type Result<T> = std::result::Result<T, Vec<String>>;
 
-const USAGE: &str = "\
-Usage:
-  forma check <tokens.json>                 Validate a token file for every target
-  forma build --target <name> <tokens.json> Print the code for one target: web, apple
-  forma import <styles.css>                 Print a token file made from CSS custom properties
-";
+fn usage() -> String {
+    let targets: Vec<_> = TARGETS.iter().map(|(name, _)| *name).collect();
+    format!(
+        "Usage:
+  forma check <folder>                                  Validate a design system for every target
+  forma build --target <target> --out <folder> <folder> Generate the code for one target
+  forma import <styles.css>                             Print a token file made from CSS custom properties
 
-// ponytail: every command prints to standard output, because a target is one file today.
-// Components will need an output folder, with the write rules from SPEC.md.
+Targets: {}
+",
+        targets.join(", ")
+    )
+}
+
 fn main() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
-    let words: Vec<&str> = args
-        .iter()
-        .map(|a| a.to_str().unwrap_or_default())
-        .collect();
+    let words: Vec<&str> = args.iter().map(|a| a.to_str().unwrap_or_default()).collect();
+    let path = |i: usize| Path::new(&args[i]);
     let result = match words[..] {
-        ["check", _] => check(&args[1]),
-        ["build", "--target", target, _] => build(target, &args[3]),
-        ["build", _, "--target", target] => build(target, &args[1]),
-        ["import", _] => import(&args[1]),
-        ["help" | "--help" | "-h"] => print(USAGE),
+        ["check", _] => check(path(1)),
+        ["build", "--target", target, "--out", _, _] => build(target, path(4), path(5)),
+        ["import", _] => import(path(1)),
+        ["help" | "--help" | "-h"] => print(&usage()),
         _ => {
-            eprint!("{USAGE}");
+            eprint!("{}", usage());
             return ExitCode::from(2);
         }
     };
@@ -48,13 +53,11 @@ fn main() -> ExitCode {
     }
 }
 
-type Result<T> = std::result::Result<T, Vec<String>>;
-
-fn check(path: &OsStr) -> Result<()> {
-    let tokens = load(&read(path)?)?;
+fn check(folder: &Path) -> Result<()> {
+    let system = system::load(folder)?;
     let mut errors = Vec::new();
-    for (name, target) in [("web", targets::web as Target), ("apple", targets::apple)] {
-        match target(&tokens) {
+    for (name, target) in TARGETS {
+        match target(&system) {
             Ok(output) => note(output.notes.iter().map(|n| format!("{name}: {n}"))),
             Err(e) => errors.extend(e.iter().map(|e| format!("{name}: {e}"))),
         }
@@ -62,37 +65,69 @@ fn check(path: &OsStr) -> Result<()> {
     if !errors.is_empty() {
         return Err(errors);
     }
-    print(&format!("{} tokens are valid\n", tokens.len()))
+    print(&format!(
+        "{} is valid: {} tokens, {} components, {} icons\n",
+        system.name,
+        system.tokens.len(),
+        system.components.len(),
+        system.icons.len()
+    ))
 }
 
-type Target = fn(&[Token]) -> Result<targets::Output>;
-
-fn build(target: &str, path: &OsStr) -> Result<()> {
-    let target: Target = match target {
-        "web" => targets::web,
-        "apple" => targets::apple,
-        _ => return Err(vec![format!("unknown target {target:?}, use web or apple")]),
+fn build(target: &str, out: &Path, folder: &Path) -> Result<()> {
+    let Some((_, target)) = TARGETS.iter().find(|(name, _)| *name == target) else {
+        return Err(vec![format!("unknown target {target:?}\n\n{}", usage())]);
     };
-    let output = target(&load(&read(path)?)?)?;
+    let output = target(&system::load(folder)?)?;
     note(output.notes);
-    print(&output.text)
+    write(out, &output.files)?;
+    let names: Vec<_> = output.files.iter().map(|(name, _)| name.as_str()).collect();
+    print(&format!("wrote {} to {out:?}\n", names.join(", ")))
 }
 
-fn import(path: &OsStr) -> Result<()> {
-    let (tokens, notes) = import::css(&read(path)?);
+/// Writes the files, but only over files that Forma generated and never through a link.
+fn write(out: &Path, files: &[(String, String)]) -> Result<()> {
+    // Everything is checked before the first write, so a refusal changes nothing.
+    let mut errors = Vec::new();
+    for (name, _) in files {
+        let mut path = out.to_path_buf();
+        let parts: Vec<&str> = name.split('/').collect();
+        for (i, part) in parts.iter().enumerate() {
+            path.push(part);
+            let allowed = match fs::symlink_metadata(&path) {
+                Err(e) => e.kind() == ErrorKind::NotFound,
+                Ok(found) if i + 1 < parts.len() => found.is_dir(),
+                Ok(found) => found.is_file() && is_generated(&path),
+            };
+            if !allowed {
+                errors.push(format!("{path:?} was not generated by Forma, so nothing was written"));
+                break;
+            }
+        }
+    }
+    if !errors.is_empty() {
+        return Err(errors);
+    }
+    for (name, text) in files {
+        let path = out.join(name);
+        fs::create_dir_all(path.parent().unwrap_or(out))
+            .and_then(|()| fs::write(&path, text))
+            .map_err(|e| vec![format!("cannot write {path:?}: {e}")])?;
+    }
+    Ok(())
+}
+
+fn is_generated(path: &Path) -> bool {
+    let mut start = Vec::new();
+    let read = fs::File::open(path).and_then(|file| file.take(200).read_to_end(&mut start));
+    read.is_ok() && String::from_utf8_lossy(&start).contains(MARKER)
+}
+
+fn import(path: &Path) -> Result<()> {
+    let css = system::read_text(path).map_err(|e| vec![format!("{path:?}: {e}")])?;
+    let (tokens, notes) = import::css(&css);
     note(notes);
     print(&format!("{tokens:#}\n"))
-}
-
-fn read(path: &OsStr) -> Result<String> {
-    let mut text = String::new();
-    File::open(path)
-        .and_then(|file| file.take(MAX_FILE + 1).read_to_string(&mut text))
-        .map_err(|e| vec![format!("cannot read {path:?}: {e}")])?;
-    if text.len() as u64 > MAX_FILE {
-        return Err(vec![format!("{path:?} is larger than 10 MB")]);
-    }
-    Ok(text)
 }
 
 fn note(notes: impl IntoIterator<Item = String>) {
@@ -102,7 +137,8 @@ fn note(notes: impl IntoIterator<Item = String>) {
 }
 
 fn print(text: &str) -> Result<()> {
-    std::io::stdout()
-        .write_all(text.as_bytes())
-        .map_err(|e| vec![format!("cannot write the output: {e}")])
+    std::io::stdout().write_all(text.as_bytes()).map_err(|e| vec![format!("cannot write the output: {e}")])
 }
+
+#[cfg(test)]
+mod tests;

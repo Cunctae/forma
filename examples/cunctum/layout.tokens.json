@@ -1,0 +1,51 @@
+{
+  "border": {
+    "$type": "dimension",
+    "strong": { "$value": { "value": 2, "unit": "px" } }
+  },
+  "radius": {
+    "$type": "dimension",
+    "bar": { "$value": { "value": 8, "unit": "px" } },
+    "medium": { "$value": { "value": 12, "unit": "px" } },
+    "round": { "$value": { "value": 999, "unit": "px" } }
+  },
+  "space": {
+    "$type": "dimension",
+    "8": { "$value": { "value": 8, "unit": "px" } },
+    "12": { "$value": { "value": 12, "unit": "px" } },
+    "16": { "$value": { "value": 16, "unit": "px" } },
+    "24": { "$value": { "value": 24, "unit": "px" } },
+    "32": { "$value": { "value": 32, "unit": "px" } }
+  },
+  "size": {
+    "$type": "dimension",
+    "bar": { "$value": { "value": 8, "unit": "px" } },
+    "icon": { "$value": { "value": 15, "unit": "px" } },
+    "check": { "$value": { "value": 20, "unit": "px" } },
+    "small": { "$value": { "value": 32, "unit": "px" } },
+    "medium": { "$value": { "value": 64, "unit": "px" } },
+    "large": { "$value": { "value": 98, "unit": "px" } }
+  },
+  "emoji": {
+    "$type": "dimension",
+    "small": { "$value": { "value": 16, "unit": "px" } },
+    "medium": { "$value": { "value": 32, "unit": "px" } },
+    "large": { "$value": { "value": 48, "unit": "px" } }
+  },
+  "motion": {
+    "$type": "duration",
+    "fast": { "$value": { "value": 200, "unit": "ms" } }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "hover": {
+      "$value": {
+        "color": "{Black}",
+        "offsetX": { "value": -4, "unit": "px" },
+        "offsetY": { "value": 4, "unit": "px" },
+        "blur": { "value": 0, "unit": "px" },
+        "spread": { "value": 0, "unit": "px" }
+      }
+    }
+  }
+}

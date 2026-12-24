@@ -1,0 +1,9 @@
+{
+  "role": "progress",
+  "style": {
+    "background": "{Error-50}",
+    "accent": "{Primary-300}",
+    "radius": "{radius.bar}",
+    "height": "{size.bar}"
+  }
+}

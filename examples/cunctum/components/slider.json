@@ -1,0 +1,12 @@
+{
+  "role": "slider",
+  "style": {
+    "background": "{Primary-50}",
+    "accent": "{Primary-300}",
+    "foreground": "{White}",
+    "height": "{size.icon}"
+  },
+  "rules": [
+    { "when": { "state": "disabled" }, "style": { "background": "{Neutral-50}", "accent": "{Neutral-300}" } }
+  ]
+}

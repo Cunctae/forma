@@ -1,0 +1,29 @@
+{
+  "role": "button",
+  "options": {
+    "variant": ["outlined", "filled"],
+    "size": ["small", "medium", "large"]
+  },
+  "style": {
+    "background": "{White}",
+    "foreground": "{Black}",
+    "borderColor": "{Black}",
+    "borderWidth": "{border.strong}",
+    "radius": "{radius.medium}",
+    "paddingX": "{space.16}",
+    "paddingY": "{space.8}",
+    "transition": "{motion.fast}"
+  },
+  "rules": [
+    { "when": { "size": "medium" }, "style": { "paddingX": "{space.24}", "paddingY": "{space.12}" } },
+    { "when": { "size": "large" }, "style": { "paddingX": "{space.32}", "paddingY": "{space.16}" } },
+    { "when": { "variant": "filled" }, "style": { "background": "{Primary-600}", "foreground": "{White}" } },
+    { "when": { "state": "hovered" }, "style": { "shadow": "{shadow.hover}" } },
+    { "when": { "state": "pressed" }, "style": { "background": "{Primary-50}" } },
+    { "when": { "state": "pressed", "variant": "filled" }, "style": { "background": "{Primary-300}" } },
+    {
+      "when": { "state": "disabled" },
+      "style": { "background": "{Neutral-50}", "foreground": "{Neutral-600}", "borderColor": "{Neutral-300}" }
+    }
+  ]
+}

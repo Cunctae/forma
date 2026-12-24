@@ -1,0 +1,12 @@
+{
+  "role": "text",
+  "options": { "kind": ["p16", "p18", "p14", "p12", "h1", "h2"] },
+  "style": { "foreground": "{Black}", "fontSize": "{Body-16}" },
+  "rules": [
+    { "when": { "kind": "p18" }, "style": { "fontSize": "{Body-18}" } },
+    { "when": { "kind": "p14" }, "style": { "fontSize": "{Body-14}" } },
+    { "when": { "kind": "p12" }, "style": { "fontSize": "{Body-12}" } },
+    { "when": { "kind": "h1" }, "heading": 1, "style": { "fontSize": "{H1}" } },
+    { "when": { "kind": "h2" }, "heading": 2, "style": { "fontSize": "{H2}" } }
+  ]
+}

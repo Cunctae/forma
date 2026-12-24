@@ -1,0 +1,4 @@
+{
+  "role": "separator",
+  "style": { "borderColor": "{Primary-300}", "borderWidth": "{border.strong}" }
+}

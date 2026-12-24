@@ -1,0 +1,4 @@
+{
+  "role": "icon",
+  "style": { "foreground": "{Black}", "width": "{size.icon}", "height": "{size.icon}" }
+}

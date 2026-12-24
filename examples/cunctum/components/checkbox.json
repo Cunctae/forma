@@ -1,0 +1,17 @@
+{
+  "role": "checkbox",
+  "style": {
+    "background": "{White}",
+    "foreground": "{White}",
+    "borderColor": "{Black}",
+    "borderWidth": "{border.strong}",
+    "radius": "{radius.medium}",
+    "width": "{size.check}",
+    "height": "{size.check}"
+  },
+  "rules": [
+    { "when": { "state": "hovered" }, "style": { "background": "{Primary-50}" } },
+    { "when": { "state": "checked" }, "style": { "background": "{Primary-300}" } },
+    { "when": { "state": "disabled" }, "style": { "background": "{Neutral-300}", "borderColor": "{Neutral-600}" } }
+  ]
+}

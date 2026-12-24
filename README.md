@@ -2,7 +2,7 @@
 
 Define a design system once. Get native code for web, mobile, desktop and the command line.
 
-> **Status: early development.** Tokens can be built for the web and SwiftUI. Components, icons, themes and the other platforms do not work yet, and there is no release. The plan is in [SPEC.md](SPEC.md), and feedback on it is welcome.
+> **Status: early development.** Everything in the table below works, but there is no release yet and the format can still change. Themes such as dark mode are not supported yet. The full design is in [SPEC.md](SPEC.md), and feedback on it is welcome.
 
 ## The idea
 
@@ -21,15 +21,13 @@ Components work the same way: a button defined once becomes a custom element on 
 
 ## Try it
 
-You need [Rust](https://www.rust-lang.org/tools/install). From this folder:
+You need [Rust](https://www.rust-lang.org/tools/install). The [example](examples/cunctum) is the definition of Cunctum UI, with ten components. From this folder:
 
 ```sh
-cargo run -- check examples/cunctum.tokens.json
-cargo run -- build --target web examples/cunctum.tokens.json > tokens.css
-cargo run -- build --target apple examples/cunctum.tokens.json > Tokens.swift
+cargo run -- check examples/cunctum
+cargo run -- build --target web --out dist/web examples/cunctum
+cargo run -- build --target apple --out dist/apple examples/cunctum
 ```
-
-The Swift file needs iOS 17 or macOS 14. In SwiftUI, use a token as `Tokens.primary600`.
 
 To start from the CSS custom properties you already have:
 
@@ -37,7 +35,7 @@ To start from the CSS custom properties you already have:
 cargo run -- import styles.css > my.tokens.json
 ```
 
-Tessera supports these token types: color (`srgb` and `display-p3`), dimension, font family, font weight, duration, cubic Bézier and number. Anything else in the [Design Tokens format](https://www.designtokens.org/TR/2025.10/format/) is reported as an error, never skipped. That includes composite types such as shadow and typography, `$ref`, `$extends`, `$root` and resolver files.
+Forma supports these token types: color (`srgb` and `display-p3`), dimension, font family, font weight, duration, cubic Bézier, number and single shadows. Anything else in the [Design Tokens format](https://www.designtokens.org/TR/2025.10/format/) is reported as an error, never skipped. That includes the other composite types, `$ref`, `$extends`, `$root` and resolver files.
 
 ## Parts
 
@@ -46,18 +44,16 @@ Tessera supports these token types: color (`srgb` and `display-p3`), dimension, 
 
 Components, icons, themes and targets keep their plain English names.
 
-## Planned targets
+## Targets
 
-| Platform | Built on |
-| --- | --- |
-| Web | CSS custom properties and custom elements |
-| iOS, iPadOS, macOS | SwiftUI |
-| Android | Jetpack Compose |
-| Windows | WinUI 3 |
-| Linux | GTK 4 |
-| Command line | ANSI escape codes |
-
-Web and SwiftUI come first. [Cunctum UI](https://github.com/Cunctae/cunctum-ui) will be the first design system to use Forma.
+| Target | Platform | Built on | Works today |
+| --- | --- | --- | --- |
+| `web` | Web | CSS custom properties and custom elements | Yes |
+| `apple` | iOS 17, macOS 14 | SwiftUI | Yes |
+| `android` | Android | Jetpack Compose | Planned |
+| `cli` | Command line | ANSI escape codes | Planned |
+| `linux` | Linux | GTK 4 | Planned |
+| `windows` | Windows | WinUI 3 | Planned |
 
 ## Principles
 

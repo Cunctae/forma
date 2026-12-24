@@ -1,0 +1,21 @@
+{
+  "role": "avatar",
+  "options": { "size": ["large", "medium", "small"] },
+  "style": {
+    "background": "{Info-300}",
+    "radius": "{radius.round}",
+    "width": "{size.large}",
+    "height": "{size.large}",
+    "fontSize": "{emoji.large}"
+  },
+  "rules": [
+    {
+      "when": { "size": "medium" },
+      "style": { "width": "{size.medium}", "height": "{size.medium}", "fontSize": "{emoji.medium}" }
+    },
+    {
+      "when": { "size": "small" },
+      "style": { "width": "{size.small}", "height": "{size.small}", "fontSize": "{emoji.small}" }
+    }
+  ]
+}
