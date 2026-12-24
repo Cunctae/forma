@@ -11,7 +11,6 @@ internal sealed class FormaStyle
     public int Heading;
 
     public Thickness Border => new(BorderWidth ?? 0);
-    public CornerRadius Corners => new(Radius ?? 0);
     public Thickness Padding => new(PaddingX ?? 0, PaddingY ?? 0, PaddingX ?? 0, PaddingY ?? 0);
 }
 #pragma warning restore CS0649
@@ -27,6 +26,16 @@ internal static class Forma
         ("Focused", [FormaState.Focused]),
         ("Disabled", [FormaState.Disabled]),
     ];
+
+    /// <summary>Gives a control the current look of WinUI, because a derived class starts with an older one.</summary>
+    public static void UseCurrentLook(Control control, string name)
+    {
+        if (Application.Current.Resources.TryGetValue($"Default{name}Style", out var style)) control.Style = (Style)style;
+    }
+
+    /// <summary>A radius beyond a half circle would distort the shape.</summary>
+    private static CornerRadius Corners(FormaStyle style, double size = double.PositiveInfinity) =>
+        new(Math.Min(style.Radius ?? 0, size / 2));
 
     public static Brush? Brush(Color? color) => color is { } value ? new SolidColorBrush(value) : null;
 
@@ -60,7 +69,7 @@ internal static class Forma
         if (Brush(style.Foreground) is { } foreground) control.Foreground = foreground;
         if (Brush(style.BorderColor) is { } border) control.BorderBrush = border;
         if (style.BorderWidth is not null) control.BorderThickness = style.Border;
-        if (style.Radius is not null) control.CornerRadius = style.Corners;
+        if (style.Radius is not null) control.CornerRadius = Corners(style);
         if (style.PaddingX is not null || style.PaddingY is not null) control.Padding = style.Padding;
         SetFont(control, style);
     }
@@ -101,7 +110,8 @@ internal static class Forma
 
     public static void ApplyCheckbox(CheckBox control, Func<FormaState[], FormaStyle> styles)
     {
-        control.CornerRadius = styles([]).Corners;
+        // WinUI draws a box of 20 pixels.
+        if (styles([]).Radius is not null) control.CornerRadius = Corners(styles([]), 20);
         SetColors(control, styles, [],
             ("CheckBoxCheckBackgroundFillUnchecked", s => s.Background), ("CheckBoxCheckBackgroundStrokeUnchecked", s => s.BorderColor));
         SetColors(control, styles, [FormaState.Checked],
@@ -128,7 +138,7 @@ internal static class Forma
     {
         if (Brush(style.Accent) is { } accent) control.Foreground = accent;
         if (Brush(style.Background) is { } track) control.Background = track;
-        if (style.Radius is not null) control.CornerRadius = style.Corners;
+        if (style.Radius is not null) control.CornerRadius = Corners(style, style.Height ?? 4);
         if (style.Height is not { } height) return;
         control.MinHeight = height;
         control.Resources["ProgressBarMinHeight"] = height;
@@ -152,8 +162,6 @@ internal static class Forma
             element.HorizontalAlignment = HorizontalAlignment.Center;
             element.VerticalAlignment = VerticalAlignment.Center;
         }
-        // A radius beyond a half circle would change the shape.
-        var radius = Math.Min(style.Radius ?? 0, Math.Min(style.Width ?? 40, style.Height ?? 40) / 2);
         return new Border
         {
             Width = style.Width ?? 40,
@@ -161,7 +169,7 @@ internal static class Forma
             Background = Brush(style.Background),
             BorderBrush = Brush(style.BorderColor),
             BorderThickness = style.Border,
-            CornerRadius = new CornerRadius(radius),
+            CornerRadius = Corners(style, Math.Min(style.Width ?? 40, style.Height ?? 40)),
             Child = child,
         };
     }
@@ -186,7 +194,7 @@ internal static class Forma
         panel.Background = Brush(style.Background);
         panel.BorderBrush = Brush(style.BorderColor);
         panel.BorderThickness = style.Border;
-        panel.CornerRadius = style.Corners;
+        panel.CornerRadius = Corners(style);
         panel.Padding = style.Padding;
     }
 

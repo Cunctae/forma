@@ -48,6 +48,12 @@ public partial class App : Application
             Check(gallery, "avatar", gallery.Avatar.Content as FrameworkElement, 0.5, 0.1, 0x64B5F6);
             Check(gallery, "progress done", gallery.Progress, 0.25, 0.5, 0xA80A00);
             Check(gallery, "progress left", gallery.Progress, 0.75, 0.5, 0xFFEBEE);
+            var (box, track) = (gallery.Checked, gallery.Volume);
+            Check(gallery, "checked box", box, 4 / box.ActualWidth, 0.5, 0xA80A00);
+            Check(gallery, "round corner of the box", box, 1 / box.ActualWidth, 0.5 - 9 / box.ActualHeight, 0xFFFFFF);
+            Check(gallery, "slider done", track, 0.1, 0.5, 0xA80A00);
+            Check(gallery, "slider left", track, 0.75, 0.5, 0xF5E7E6);
+            Check(gallery, "round end of the slider", track, 1 - 1 / track.ActualWidth, 0.5 - 7 / track.ActualHeight, 0xFFFFFF);
             Check(gallery, "separator", gallery.Separator, 0.5, 0.5, 0xA80A00);
             Check(gallery, "token in XAML", gallery.Token, 0.5, 0.5, 0x943E0D);
             var heading = AutomationProperties.GetHeadingLevel((DependencyObject)gallery.Heading.Content);

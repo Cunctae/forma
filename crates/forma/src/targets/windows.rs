@@ -154,10 +154,14 @@ fn component(system: &System, component: &Component, tokens: &[String]) -> Strin
         },
         heading: &|level| format!("style.Heading = {level};"),
     };
+    let look = match base {
+        "Button" | "TextBox" | "CheckBox" | "Slider" => format!("        Forma.UseCurrentLook(this, \"{base}\");\n"),
+        _ => String::new(),
+    };
     let attribute =
         if content.is_empty() { String::new() } else { format!("[ContentProperty(Name = nameof({content}))]\n") };
     format!(
-        "{enums}\n{attribute}public partial class {name} : {base}\n{{\n    public {name}() => Apply();\n{members}\n    \
+        "{enums}\n{attribute}public partial class {name} : {base}\n{{\n    public {name}()\n    {{\n{look}        Apply();\n    }}\n{members}\n    \
          private void Apply()\n    {{\n        {apply};\n    }}\n\n    \
          private FormaStyle Styles(FormaState[] states)\n    {{\n        var style = new FormaStyle();\n{}        return style;\n    }}\n}}\n",
         statements(component, "        ", &syntax)

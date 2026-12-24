@@ -11,9 +11,9 @@
         <c:CunctumButton x:Name="Disabled" x:FieldModifier="public" Content="Disabled" Variant="Filled" IsEnabled="False" />
     </StackPanel>
     <c:CunctumInput PlaceholderText="Email address" AutomationProperties.Name="Email" />
-    <c:CunctumCheckbox Content="Checked" IsChecked="True" />
+    <c:CunctumCheckbox x:Name="Checked" x:FieldModifier="public" Content="Checked" IsChecked="True" />
     <c:CunctumCheckbox Content="Not checked" />
-    <c:CunctumSlider Value="25" AutomationProperties.Name="Volume" />
+    <c:CunctumSlider x:Name="Volume" x:FieldModifier="public" Value="25" AutomationProperties.Name="Volume" />
     <c:CunctumLabel x:Name="Heading" x:FieldModifier="public" Kind="H1">Heading</c:CunctumLabel>
     <c:CunctumLabel Kind="P12">Small text</c:CunctumLabel>
     <StackPanel Orientation="Horizontal" Spacing="8">
