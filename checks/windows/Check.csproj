@@ -1,5 +1,5 @@
 <!-- Compiles every Cunctum UI component with WinUI 3, and checks how it looks.
-     Build first: forma build --target windows --out dist/windows examples/cunctum -->
+     Build dist/windows from examples/cunctum first. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
