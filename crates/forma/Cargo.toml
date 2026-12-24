@@ -1,0 +1,19 @@
+[package]
+name = "cunctae-forma"
+description = "Compiles one design system into native code for each platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "forma"
+path = "src/main.rs"
+
+[dependencies]
+cunctae-tessera = { path = "../tessera" }
+serde_json = "1"
