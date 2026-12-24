@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+# Each platform job builds the example and checks it with that platform's own compiler and controls.
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Known vulnerabilities in dependencies
+        run: cargo install --quiet --locked cargo-audit && cargo audit --deny warnings
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo run --locked -- build --target web --out dist/web examples/cunctum
+      - run: |
+          google-chrome --headless --allow-file-access-from-files --virtual-time-budget=5000 \
+            --dump-dom "file://$PWD/checks/web/index.html" > page.html
+          grep -A20 'id="result"' page.html
+          grep -q 'all web checks passed</pre>' page.html
+
+  apple:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo run --locked -- build --target apple --out dist/apple examples/cunctum
+      - name: iOS
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck -warnings-as-errors -swift-version 6 \
+            -target arm64-apple-ios17.0-simulator dist/apple/Sources/Cunctum/*.swift
+      - name: macOS
+        run: swift run --package-path checks/swiftui
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo run --locked -- build --target android --out dist/android examples/cunctum
+      - name: Gradle
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+          echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+      - run: JAVA_HOME=$JAVA_HOME_21_X64 "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --console=plain testDebugUnitTest
+        working-directory: checks/android
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo run --locked -- build --target linux --out dist/linux examples/cunctum
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libgtk-4-dev xvfb xauth
+      - run: |
+          gcc -Wall -Wextra -Wno-unused-parameter -Werror checks/linux/check.c dist/linux/cunctum.c \
+            -o "$RUNNER_TEMP/check" $(pkg-config --cflags --libs gtk4)
+          G_DEBUG=fatal-warnings GSK_RENDERER=cairo GTK_A11Y=test xvfb-run -a "$RUNNER_TEMP/check"
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo run --locked -- build --target windows --out dist/windows examples/cunctum
+      - run: dotnet build -c Release -o out
+        working-directory: checks/windows
+      - run: timeout 120 out/Check.exe || { cat windows.txt; exit 1; }
+        working-directory: checks/windows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows
+          path: checks/windows/windows.*
+
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo run --locked -- build --target cli --out dist/cli examples/cunctum
+      - run: cargo run --locked --manifest-path checks/cli/Cargo.toml
