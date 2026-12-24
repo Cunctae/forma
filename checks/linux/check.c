@@ -81,6 +81,12 @@ int main(int argc, char **argv)
     gint64 end = g_get_monotonic_time() + G_USEC_PER_SEC;
     while (g_get_monotonic_time() < end) g_main_context_iteration(NULL, FALSE);
 
+    GtkWidget *icon = gtk_widget_get_first_child(icons);
+    check("icon size", gtk_widget_get_width(icon) == CUNCTUM_SIZE_ICON && gtk_widget_get_height(icon) == CUNCTUM_SIZE_ICON);
+    graphene_rect_t left, right;
+    check("card gap", gtk_widget_compute_bounds(avatar, card, &left) && gtk_widget_compute_bounds(title, card, &right) &&
+                          right.origin.x - left.origin.x - left.size.width == CUNCTUM_SPACE_16);
+
     /* Draws the window into an image with a white background. */
     int width = gtk_widget_get_width(window), height = gtk_widget_get_height(window);
     GdkPaintable *paintable = gtk_widget_paintable_new(window);

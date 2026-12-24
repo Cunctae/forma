@@ -62,12 +62,12 @@ G_GNUC_UNUSED static void forma_draw_icon(GtkDrawingArea *area, cairo_t *cr, int
     cairo_fill(cr);
 }
 
-G_GNUC_UNUSED static GtkWidget *forma_icon(const FormaIcon *icon, const char *label, int width, int height)
+G_GNUC_UNUSED static GtkWidget *forma_icon(const FormaIcon *icon, const char *label, gboolean own_width, gboolean own_height)
 {
     GtkAccessibleRole role = label ? GTK_ACCESSIBLE_ROLE_IMG : GTK_ACCESSIBLE_ROLE_PRESENTATION;
     GtkWidget *area = g_object_new(GTK_TYPE_DRAWING_AREA, "accessible-role", role, NULL);
-    gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(area), width ? width : (int)icon->width);
-    gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(area), height ? height : (int)icon->height);
+    gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(area), own_width ? (int)icon->width : 0);
+    gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(area), own_height ? (int)icon->height : 0);
     gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(area), forma_draw_icon, (gpointer)icon, NULL);
     gtk_widget_set_halign(area, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(area, GTK_ALIGN_CENTER);

@@ -1,7 +1,7 @@
 //! C source files for GTK 4: functions that create native widgets, and their stylesheet.
 
 use super::web::fonts;
-use super::{MARKER, Output, Result, bytes, fixed_rem, points_of, svg_steps, tidy, token_names, type_name};
+use super::{MARKER, Output, Result, bytes, dropped, fixed_rem, points_of, svg_steps, tidy, token_names, type_name};
 use crate::names::{pascal, snake};
 use crate::system::{Component, Icon, System};
 use cunctae_tessera::{Color, ColorSpace, Value};
@@ -34,6 +34,10 @@ pub fn build(system: &System) -> Result<Output> {
     }
     let mut css = String::new();
     for component in &system.components {
+        if component.role.name == "checkbox" {
+            // The width sets the size of the square.
+            notes.extend(dropped(component, &["height"]));
+        }
         let (declaration, definition) = self::component(system, component);
         header += &declaration;
         code += &definition;
@@ -69,10 +73,8 @@ fn component(system: &System, component: &Component) -> (String, String) {
     }
 
     let base = &component.rules[0].style;
-    let size = |property: &str| {
-        let token = base.iter().find(|(p, _)| *p == property).map(|(_, token)| &system.tokens[*token].value);
-        if let Some(Value::Dimension(size)) = token { points_of(size).round() } else { 0.0 }
-    };
+    // Without a size in the stylesheet, an icon keeps its own.
+    let own = |property: &str| if base.iter().any(|(p, _)| *p == property) { "FALSE" } else { "TRUE" };
     let (before, label, create, after): (&[&str], &str, String, &str) = match component.role.name {
         "button" => (&["const char *label"], "NULL", "gtk_button_new_with_label(label)".into(), ""),
         "text" => (&["const char *text"], "NULL", format!("forma_text(text, {})", heading(component)), ""),
@@ -81,13 +83,13 @@ fn component(system: &System, component: &Component) -> (String, String) {
             "label",
             format!(
                 "forma_icon(&icons[(guint)icon < G_N_ELEMENTS(icons) ? icon : 0], label, {}, {})",
-                size("width"),
-                size("height")
+                own("width"),
+                own("height")
             ),
             "",
         ),
         "avatar" => (&["GtkWidget *child", "const char *label"], "label", "forma_avatar(child)".into(), ""),
-        "card" => (&[], "NULL", format!("gtk_box_new(GTK_ORIENTATION_HORIZONTAL, {})", size("gap")), ""),
+        "card" => (&[], "NULL", "gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0)".into(), ""),
         "input" => (
             &["const char *label", "const char *placeholder"],
             "label",
@@ -223,8 +225,7 @@ fn places(role: &str, property: &str) -> &'static [(&'static str, &'static str)]
         ("progress", "height") => &[(" > trough", "min-height"), (" > trough > progress", "min-height")],
         ("separator", "borderColor") => &[("", "background-color")],
         ("separator", "borderWidth") => &[(".horizontal", "min-height"), (".vertical", "min-width")],
-        // These are set when the widget is created.
-        ("icon", "width" | "height") | ("card", "gap") => &[],
+        (_, "gap") => &[("", "border-spacing")],
         (_, "background") => &[("", "background-color")],
         (_, "foreground") => &[("", "color")],
         (_, "borderColor") => &[("", "border-color")],
