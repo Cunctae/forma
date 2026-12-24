@@ -1,6 +1,6 @@
 # Forma specification
 
-Status: draft 0. Nothing here is implemented yet, and any part can change until version 1.0.
+Status: draft 0. Any part can change until version 1.0. The [readme](README.md) says what works today.
 
 ## Purpose
 
@@ -118,7 +118,7 @@ Button("Save") { save() }
 
 ## Bringing in an existing design system
 
-`forma import` reads CSS custom properties and writes token files.
+`forma import` reads CSS custom properties and prints a token file.
 
 Components are not converted automatically. Code written for the web mixes appearance, structure and behavior, and a translation into SwiftUI could not be trusted. Each component is described once as a Forma definition, and every target, including the web, is then generated from it.
 
@@ -134,7 +134,7 @@ definition files -> parse -> validate -> resolve -> target -> native source file
 | --- | --- |
 | `forma check` | Validates the definition and writes nothing |
 | `forma build --target apple` | Generates code for one target |
-| `forma import styles.css` | Creates token files from CSS custom properties |
+| `forma import styles.css` | Prints a token file made from CSS custom properties |
 
 The compiler is written in Rust:
 
@@ -153,7 +153,7 @@ Forma turns files into source code that ships inside applications. A definition 
 3. **Reads stay in the project.** Paths and symbolic links that lead outside the project folder are errors.
 4. **Writes stay in the output folder.** Forma does not overwrite a file it did not generate.
 5. **No code injection.** Every value is parsed into a type and then encoded for the target language. Input text is never copied into generated code as is. Names become valid identifiers, and two names that become the same identifier are an error.
-6. **Limits.** File size, nesting depth and reference count are capped. Circular references are errors.
+6. **Limits.** File size, nesting depth, token count and reference chains are capped. Circular references are errors.
 7. **Icons are path data only.** Scripts, event handlers and external references in SVG files are rejected.
 8. **No unsafe Rust.** Forma's own crates use `#![forbid(unsafe_code)]`.
 9. **Supply chain.** Dependencies are few, locked and checked for known vulnerabilities in CI. GitHub Actions are pinned to a commit. Releases are built in CI with signed provenance.

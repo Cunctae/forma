@@ -2,7 +2,7 @@
 
 Define a design system once. Get native code for web, mobile, desktop and the command line.
 
-> **Status: specification.** There is no working release yet. The plan is in [SPEC.md](SPEC.md), and feedback on it is welcome.
+> **Status: early development.** Tokens can be built for the web and SwiftUI. Components, icons, themes and the other platforms do not work yet, and there is no release. The plan is in [SPEC.md](SPEC.md), and feedback on it is welcome.
 
 ## The idea
 
@@ -13,11 +13,31 @@ One color token, for example, is meant to become:
 | Target | Output |
 | --- | --- |
 | Web | `--color-primary-600: #943e0d;` |
-| SwiftUI | `static let primary600 = Color(.sRGB, red: 0.5804, green: 0.2431, blue: 0.051)` |
+| SwiftUI | `static let colorPrimary600 = Color(.sRGB, red: 0.5804, green: 0.2431, blue: 0.051)` |
 | Jetpack Compose | `val Primary600 = Color(0xFF943E0D)` |
 | Command line | `\x1b[38;2;148;62;13m` |
 
 Components work the same way: a button defined once becomes a custom element on the web and a `ButtonStyle` in SwiftUI.
+
+## Try it
+
+You need [Rust](https://www.rust-lang.org/tools/install). From this folder:
+
+```sh
+cargo run -- check examples/cunctum.tokens.json
+cargo run -- build --target web examples/cunctum.tokens.json > tokens.css
+cargo run -- build --target apple examples/cunctum.tokens.json > Tokens.swift
+```
+
+The Swift file needs iOS 17 or macOS 14. In SwiftUI, use a token as `Tokens.primary600`.
+
+To start from the CSS custom properties you already have:
+
+```sh
+cargo run -- import styles.css > my.tokens.json
+```
+
+Tessera supports these token types: color (`srgb` and `display-p3`), dimension, font family, font weight, duration, cubic Bézier and number. Anything else in the [Design Tokens format](https://www.designtokens.org/TR/2025.10/format/) is reported as an error, never skipped. That includes composite types such as shadow and typography, `$ref`, `$extends`, `$root` and resolver files.
 
 ## Parts
 
