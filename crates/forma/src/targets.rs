@@ -7,6 +7,7 @@
 pub mod android;
 pub mod apple;
 pub mod cli;
+pub mod linux;
 pub mod web;
 
 use crate::names::pascal;
@@ -29,8 +30,13 @@ pub struct Output {
 pub type Result<T> = std::result::Result<T, Vec<String>>;
 pub type Target = fn(&System) -> Result<Output>;
 
-pub const TARGETS: [(&str, Target); 4] =
-    [("web", web::build), ("apple", apple::build), ("android", android::build), ("cli", cli::build)];
+pub const TARGETS: [(&str, Target); 5] = [
+    ("web", web::build),
+    ("apple", apple::build),
+    ("android", android::build),
+    ("linux", linux::build),
+    ("cli", cli::build),
+];
 
 /// Names every token, and fails if two tokens would share a name.
 fn token_names(tokens: &[Token], rename: fn(&[&str]) -> String) -> Result<Vec<String>> {
@@ -130,6 +136,28 @@ fn svg(path: &[PathEl]) -> String {
         };
         let numbers: Vec<String> = points(step).iter().map(|n| tidy(*n).to_string()).collect();
         letter.to_string() + &numbers.join(" ")
+    };
+    path.iter().map(step).collect()
+}
+
+/// Path steps and their numbers, for drawing libraries that only have cubic curves.
+fn svg_steps(path: &[PathEl]) -> Vec<(PathEl, Vec<f64>)> {
+    let mut at = vec![0.0, 0.0];
+    let mut start = at.clone();
+    let step = |step: &PathEl| {
+        let mut numbers = points(step);
+        if let (PathEl::QuadTo(..), &[cx, cy, x, y]) = (step, &numbers[..]) {
+            let toward = |from: f64, control: f64| from + (control - from) * 2.0 / 3.0;
+            numbers = vec![toward(at[0], cx), toward(at[1], cy), toward(x, cx), toward(y, cy), x, y];
+        }
+        match step {
+            PathEl::ClosePath => at = start.clone(),
+            _ => at = numbers[numbers.len() - 2..].to_vec(),
+        }
+        if matches!(step, PathEl::MoveTo(_)) {
+            start = at.clone();
+        }
+        (*step, numbers)
     };
     path.iter().map(step).collect()
 }

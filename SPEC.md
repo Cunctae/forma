@@ -121,7 +121,7 @@ cunctum/
 | `apple` | Swift package | SwiftUI, for iOS, iPadOS and macOS |
 | `android` | Kotlin source files | Jetpack Compose |
 | `windows` | Resource dictionaries and controls | WinUI 3 |
-| `linux` | Stylesheet and widgets | GTK 4 |
+| `linux` | C source files with functions that create styled widgets | GTK 4 |
 | `cli` | Rust module with styles and text components | ANSI escape codes, with no dependencies |
 
 The same button, used on two targets:

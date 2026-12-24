@@ -54,7 +54,7 @@ Components, icons, themes and targets keep their plain English names.
 | `apple` | iOS 17, macOS 14 | SwiftUI | Yes |
 | `android` | Android 7 | Jetpack Compose, Material 3 1.5 | Yes |
 | `cli` | Command line | Rust and ANSI escape codes | Yes |
-| `linux` | Linux | GTK 4 | Planned |
+| `linux` | Linux | C and GTK 4.12 | Yes |
 | `windows` | Windows | WinUI 3 | Planned |
 
 ## Principles
