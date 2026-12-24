@@ -72,10 +72,12 @@ fn component(system: &System, component: &Component, tokens: &[String]) -> Strin
         assign: &|property, token| format!("style.{property} = {module}Tokens.{}", tokens[token]),
         heading: &|level| format!("style.heading = .h{level}"),
     };
+    let body = statements(component, "        ", &syntax);
+    // Swift warns about a variable that nothing changes.
+    let keyword = if body.contains(" style.") { "var" } else { "let" };
     let styles = format!(
         "    private func styles(_ states: Set<FormaState>) -> FormaStyle {{\n        \
-         var style = FormaStyle()\n{}        return style\n    }}\n",
-        statements(component, "        ", &syntax)
+         {keyword} style = FormaStyle()\n{body}        return style\n    }}\n"
     );
 
     // What the initializer takes before the options, what it stores, and the body.
