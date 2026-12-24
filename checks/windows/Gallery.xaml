@@ -1,0 +1,38 @@
+<!-- Uses the components from XAML, as an application would. -->
+<StackPanel
+    x:Class="Check.Gallery"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Cunctum"
+    Width="480" Padding="24" Spacing="16" Background="White">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:CunctumButton x:Name="Outlined" x:FieldModifier="public" Content="Save" />
+        <c:CunctumButton x:Name="Filled" x:FieldModifier="public" Content="Save" Size="Medium" Variant="Filled" />
+        <c:CunctumButton x:Name="Disabled" x:FieldModifier="public" Content="Disabled" Variant="Filled" IsEnabled="False" />
+    </StackPanel>
+    <c:CunctumInput PlaceholderText="Email address" AutomationProperties.Name="Email" />
+    <c:CunctumCheckbox Content="Checked" IsChecked="True" />
+    <c:CunctumCheckbox Content="Not checked" />
+    <c:CunctumSlider Value="25" AutomationProperties.Name="Volume" />
+    <c:CunctumLabel x:Name="Heading" x:FieldModifier="public" Kind="H1">Heading</c:CunctumLabel>
+    <c:CunctumLabel Kind="P12">Small text</c:CunctumLabel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:CunctumIcon Icon="ArrowLeft" Label="Back" />
+        <c:CunctumIcon Icon="Hamburger" />
+        <c:CunctumIcon Icon="Search" />
+        <c:CunctumIcon Icon="X" />
+    </StackPanel>
+    <c:CunctumCard>
+        <c:CunctumAvatar x:Name="Avatar" x:FieldModifier="public" Label="Ada" Size="Medium"><TextBlock Text="🥸" /></c:CunctumAvatar>
+        <StackPanel VerticalAlignment="Center">
+            <c:CunctumLabel Kind="H2">Title</c:CunctumLabel>
+            <c:CunctumLabel>Description</c:CunctumLabel>
+        </StackPanel>
+        <c:CunctumSeparator Orientation="Vertical" />
+    </c:CunctumCard>
+    <c:CunctumProgress x:Name="Progress" x:FieldModifier="public" Value="50" />
+    <c:CunctumSeparator x:Name="Separator" x:FieldModifier="public" />
+    <Border x:Name="Token" x:FieldModifier="public" Height="8">
+        <Border.Background><SolidColorBrush Color="{StaticResource CunctumPrimary600}" /></Border.Background>
+    </Border>
+</StackPanel>

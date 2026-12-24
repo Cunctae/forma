@@ -5,3 +5,7 @@
 .kotlin
 /checks/*/build
 /checks/*/target
+/checks/windows/bin
+/checks/windows/obj
+/checks/windows/out
+/checks/windows/windows.*

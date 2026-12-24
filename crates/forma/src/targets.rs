@@ -9,6 +9,7 @@ pub mod apple;
 pub mod cli;
 pub mod linux;
 pub mod web;
+pub mod windows;
 
 use crate::names::pascal;
 use crate::system::{Component, System, points};
@@ -30,10 +31,11 @@ pub struct Output {
 pub type Result<T> = std::result::Result<T, Vec<String>>;
 pub type Target = fn(&System) -> Result<Output>;
 
-pub const TARGETS: [(&str, Target); 5] = [
+pub const TARGETS: [(&str, Target); 6] = [
     ("web", web::build),
     ("apple", apple::build),
     ("android", android::build),
+    ("windows", windows::build),
     ("linux", linux::build),
     ("cli", cli::build),
 ];

@@ -120,7 +120,7 @@ cunctum/
 | `web` | CSS custom properties, custom elements | HTML and CSS, with no framework |
 | `apple` | Swift package | SwiftUI, for iOS, iPadOS and macOS |
 | `android` | Kotlin source files | Jetpack Compose |
-| `windows` | Resource dictionaries and controls | WinUI 3 |
+| `windows` | C# controls, and a resource dictionary with the tokens | WinUI 3 |
 | `linux` | C source files with functions that create styled widgets | GTK 4 |
 | `cli` | Rust module with styles and text components | ANSI escape codes, with no dependencies |
 
