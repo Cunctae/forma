@@ -28,7 +28,12 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - name: Known vulnerabilities in dependencies
-        run: cargo install --quiet --locked cargo-audit && cargo audit --deny warnings
+        run: |
+          name=cargo-audit-x86_64-unknown-linux-gnu-v0.23.0
+          curl -sSfLo audit.tgz "https://github.com/rustsec/rustsec/releases/download/cargo-audit/v0.23.0/$name.tgz"
+          echo "b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59  audit.tgz" | sha256sum --check
+          tar -xzf audit.tgz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/$name/cargo-audit" audit --deny warnings
 
   web:
     runs-on: ubuntu-latest
