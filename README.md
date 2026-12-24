@@ -17,7 +17,7 @@ One color token, for example, is meant to become:
 | Jetpack Compose | `val Primary600 = Color(0xFF943E0D)` |
 | Command line | `\x1b[38;2;148;62;13m` |
 
-Components work the same way: a button defined once becomes a custom element on the web and a `ButtonStyle` in SwiftUI.
+Components work the same way: a button defined once becomes a custom element on the web, a `ButtonStyle` in SwiftUI and a composable function on Android.
 
 ## Try it
 
@@ -28,6 +28,8 @@ cargo run -- check examples/cunctum
 cargo run -- build --target web --out dist/web examples/cunctum
 cargo run -- build --target apple --out dist/apple examples/cunctum
 ```
+
+The [checks](checks) folder has a small program for each target that uses the generated code.
 
 To start from the CSS custom properties you already have:
 
@@ -50,8 +52,8 @@ Components, icons, themes and targets keep their plain English names.
 | --- | --- | --- | --- |
 | `web` | Web | CSS custom properties and custom elements | Yes |
 | `apple` | iOS 17, macOS 14 | SwiftUI | Yes |
-| `android` | Android | Jetpack Compose | Planned |
-| `cli` | Command line | ANSI escape codes | Planned |
+| `android` | Android 7 | Jetpack Compose, Material 3 1.5 | Yes |
+| `cli` | Command line | Rust and ANSI escape codes | Yes |
 | `linux` | Linux | GTK 4 | Planned |
 | `windows` | Windows | WinUI 3 | Planned |
 

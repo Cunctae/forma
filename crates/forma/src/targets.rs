@@ -4,7 +4,9 @@
 //! validated characters, numbers are printed from parsed values, and the only free
 //! text, font names and icon characters, goes through `escape`.
 
+pub mod android;
 pub mod apple;
+pub mod cli;
 pub mod web;
 
 use crate::names::pascal;
@@ -27,7 +29,8 @@ pub struct Output {
 pub type Result<T> = std::result::Result<T, Vec<String>>;
 pub type Target = fn(&System) -> Result<Output>;
 
-pub const TARGETS: [(&str, Target); 2] = [("web", web::build), ("apple", apple::build)];
+pub const TARGETS: [(&str, Target); 4] =
+    [("web", web::build), ("apple", apple::build), ("android", android::build), ("cli", cli::build)];
 
 /// Names every token, and fails if two tokens would share a name.
 fn token_names(tokens: &[Token], rename: fn(&[&str]) -> String) -> Result<Vec<String>> {
@@ -78,12 +81,12 @@ fn statements(component: &Component, indent: &str, syntax: &Syntax) -> String {
     text
 }
 
-/// Notes for styles that this platform cannot show on this component.
-fn dropped(component: &Component, unsupported: &[&str]) -> Vec<String> {
-    let used = |property: &&&str| (component.rules.iter()).any(|rule| rule.style.iter().any(|(p, _)| p == *property));
-    (unsupported.iter().filter(used))
-        .map(|property| format!("{}: {property} has no equivalent and was left out", component.name))
-        .collect()
+/// A note for the styles that this platform cannot show on this component.
+fn dropped(component: &Component, unsupported: &[&str]) -> Option<String> {
+    let used = |property: &&str| (component.rules.iter()).any(|rule| rule.style.iter().any(|(p, _)| p == property));
+    let used: Vec<&str> = unsupported.iter().copied().filter(used).collect();
+    (!used.is_empty())
+        .then(|| format!("{}: left out {}, which this platform cannot show", component.name, used.join(", ")))
 }
 
 /// A dimension without its unit, with 16 to a `rem`.
@@ -143,6 +146,11 @@ fn escape(text: &str, code: fn(u32) -> String) -> String {
 fn bytes(color: &cunctae_tessera::Color) -> [u8; 4] {
     let [r, g, b] = color.components;
     [r, g, b, color.alpha].map(|c| (c * 255.0).round() as u8)
+}
+
+/// A number with a decimal point, for languages where `1` is not a floating point number.
+fn float(n: f64) -> String {
+    format!("{n:?}")
 }
 
 /// Removes floating point noise such as 0.30000000000000004.

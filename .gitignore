@@ -1,3 +1,7 @@
 /target
 /dist
 .build
+.gradle
+.kotlin
+/checks/*/build
+/checks/*/target

@@ -225,6 +225,9 @@ fn parse<'a>(raw: &BTreeMap<String, Raw<'a>>, kind: &str, value: &'a Json) -> Re
         "dimension" => Ok(Value::Dimension(parse_dimension(value)?)),
         "duration" => {
             let (value, unit) = parse_measure(value)?;
+            if value < 0.0 {
+                return Err("a duration cannot be negative".into());
+            }
             match unit {
                 "ms" => Ok(Value::Duration(value / 1000.0)),
                 "s" => Ok(Value::Duration(value)),
@@ -439,6 +442,7 @@ mod tests {
             ("color", r#"{"colorSpace": "srgb", "components": [0, 0, 0], "alhpa": 0}"#),
             ("color", r#"{"colorSpace": "srgb", "components": [0, 0, 0], "hex": "red"}"#),
             ("dimension", r#"{"value": 1, "unit": "em"}"#),
+            ("duration", r#"{"value": -1, "unit": "s"}"#),
             ("dimension", r#"{"value": 1}"#),
             ("dimension", r#""12px""#),
             ("fontWeight", "0"),

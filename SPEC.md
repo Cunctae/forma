@@ -99,7 +99,7 @@ An icon is a name, a view box and SVG path data. SVG files themselves are not re
 
 ```json
 {
-  "x": { "viewBox": [0, 0, 15, 15], "path": "M3 3L12 12M12 3L3 12", "text": "✕" }
+  "x": { "viewBox": [0, 0, 15, 15], "path": "M2 3L3 2L13 12L12 13ZM12 2L13 3L3 13L2 12Z", "text": "✕" }
 }
 ```
 
@@ -119,10 +119,10 @@ cunctum/
 | --- | --- | --- |
 | `web` | CSS custom properties, custom elements | HTML and CSS, with no framework |
 | `apple` | Swift package | SwiftUI, for iOS, iPadOS and macOS |
-| `android` | Kotlin module | Jetpack Compose |
+| `android` | Kotlin source files | Jetpack Compose |
 | `windows` | Resource dictionaries and controls | WinUI 3 |
 | `linux` | Stylesheet and widgets | GTK 4 |
-| `cli` | Styles and text components | ANSI escape codes |
+| `cli` | Rust module with styles and text components | ANSI escape codes, with no dependencies |
 
 The same button, used on two targets:
 
@@ -204,5 +204,4 @@ Rules 1 to 7 each need a test with hostile input before the first release.
 
 ## Open questions
 
-- Which command line library should the `cli` target support first?
 - How should custom fonts be packaged, given that their licenses may not allow redistribution?

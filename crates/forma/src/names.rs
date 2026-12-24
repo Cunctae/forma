@@ -38,9 +38,12 @@ pub fn camel(parts: &[&str]) -> String {
 
 /// Like `camel`, safe where Swift or Kotlin might read a keyword.
 pub fn quoted_camel(parts: &[&str]) -> String {
-    let name = camel(parts);
+    quoted(&camel(parts))
+}
+
+pub fn quoted(name: &str) -> String {
     // Every keyword is a single lowercase word, and backticks are always allowed.
-    if name.bytes().all(|b| b.is_ascii_lowercase()) { format!("`{name}`") } else { name }
+    if name.bytes().all(|b| b.is_ascii_lowercase()) { format!("`{name}`") } else { name.into() }
 }
 
 /// `color.primary.600` becomes `color_primary_600`.

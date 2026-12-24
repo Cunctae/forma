@@ -1,0 +1,11 @@
+# Compiles every Cunctum UI component for the command line and checks what it prints.
+# Build first: forma build --target cli --out dist/cli examples/cunctum
+[package]
+name = "check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "check"
+path = "main.rs"
