@@ -2,7 +2,7 @@
 
 Define a design system once. Get native code for web, mobile, desktop and the command line.
 
-> **Status: early development.** Everything in the table below works, but there is no release yet and the format can still change. Themes such as dark mode are not supported yet. The full design is in [SPEC.md](SPEC.md), and feedback on it is welcome.
+> **Status: early development.** All six targets work, but there is no release yet and the format can still change. Themes such as dark mode are not supported yet. The full design is in [SPEC.md](SPEC.md), and feedback on it is welcome.
 
 ## The idea
 
@@ -17,7 +17,31 @@ One color token, for example, is meant to become:
 | Jetpack Compose | `val Primary600 = Color(0xFF943E0D)` |
 | Command line | `\x1b[38;2;148;62;13m` |
 
-Components work the same way: a button defined once becomes a custom element on the web, a `ButtonStyle` in SwiftUI and a composable function on Android.
+Components work the same way. Here is one button on each platform:
+
+```html
+<cunctum-button variant="filled">Save</cunctum-button>
+```
+
+```swift
+Button("Save") { save() }.buttonStyle(.cunctumButton(variant: .filled))
+```
+
+```kotlin
+CunctumButton(onClick = ::save, variant = CunctumButtonVariant.Filled) { Text("Save") }
+```
+
+```xml
+<c:CunctumButton Content="Save" Variant="Filled" Click="Save" />
+```
+
+```c
+cunctum_button_new("Save", CUNCTUM_BUTTON_SIZE_SMALL, CUNCTUM_BUTTON_VARIANT_FILLED);
+```
+
+```rust
+cunctum_button("Save", CunctumButtonSize::Small, CunctumButtonVariant::Filled, &[], Colors::detect())
+```
 
 ## Try it
 
@@ -29,7 +53,7 @@ cargo run -- build --target web --out dist/web examples/cunctum
 cargo run -- build --target apple --out dist/apple examples/cunctum
 ```
 
-The [checks](checks) folder has a small program for each target that uses the generated code.
+The other targets are `android`, `windows`, `linux` and `cli`. The [checks](checks) folder has a small program for each target that uses the generated code, and CI runs all of them.
 
 To start from the CSS custom properties you already have:
 
@@ -48,14 +72,14 @@ Components, icons, themes and targets keep their plain English names.
 
 ## Targets
 
-| Target | Platform | Built on | Works today |
-| --- | --- | --- | --- |
-| `web` | Web | CSS custom properties and custom elements | Yes |
-| `apple` | iOS 17, macOS 14 | SwiftUI | Yes |
-| `android` | Android 7 | Jetpack Compose, Material 3 1.5 | Yes |
-| `cli` | Command line | Rust and ANSI escape codes | Yes |
-| `linux` | Linux | C and GTK 4.12 | Yes |
-| `windows` | Windows | WinUI 3 | Planned |
+| Target | Platform | Built on |
+| --- | --- | --- |
+| `web` | Web | CSS custom properties and custom elements |
+| `apple` | iOS 17, macOS 14 | SwiftUI |
+| `android` | Android 7 | Jetpack Compose, Material 3 1.5 |
+| `cli` | Command line | Rust and ANSI escape codes |
+| `linux` | Linux | C and GTK 4.12 |
+| `windows` | Windows 10 and 11 | C# and WinUI 3 |
 
 ## Principles
 

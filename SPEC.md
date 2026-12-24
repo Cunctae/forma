@@ -189,6 +189,8 @@ Rules 1 to 7 each need a test with hostile input before the first release.
 
 ## Milestones
 
+All five are done. Themes and the other token types are not part of a milestone yet.
+
 1. **Tokens.** Tessera parses, validates and resolves tokens, with output for `web` and `apple`. Done when Cunctum UI's tokens build for both.
 2. **First component.** The button builds for `web` and `apple` from one definition.
 3. **Full set.** Icons and the other Cunctum UI components build for `web` and `apple`.
